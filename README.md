@@ -1,8 +1,10 @@
 # webview2 · 轻量浏览器与本地网页读取工具
 
-在 Windows 上用一个独立浏览器登录网站，再让脚本或 AI 助手在后台读取页面。你可以继续使用自己的鼠标和键盘，无需把当前浏览器窗口交给自动化工具。
+**让 Codex 等 AI 助手在后台持续获取网页信息，不占用你的鼠标、键盘和窗口焦点。**
 
-这是基于 Microsoft Edge WebView2 制作的个人项目，与微软官方 WebView2 SDK 是两个不同的项目。
+webview2 是一款为 AI 后台操作网页设计的轻量级 Windows 浏览器。你在浏览器中登录网站后，AI 助手就能在登录状态有效期间复用该会话，并行浏览多个页面、提取正文和表格，或通过截图和 OCR 识别文字。
+
+你可以让 AI 每天查看政府网站，整理新发布的政策文件，也可以批量收集搜索下拉词，分析用户需求，或持续跟踪商品价格变化。**定时任务由 AI 助手或外部调度程序安排**，浏览器本身不会定时访问网站。
 
 ![默认首页，使用独立测试环境生成](docs/home.png)
 
@@ -61,4 +63,4 @@ $out = Join-Path $env:TEMP ("webview-demo-" + [guid]::NewGuid())
 
 安装后的 app 目录包含源码和编译所需的运行文件。在 app 下运行 `工具\build.ps1` 可以重新编译。使用安装目录中的虚拟环境运行 `工具\test_tasks.py` 和 `工具\test_session.py` 可测试本地交互、失败恢复和多会话。
 
-Microsoft WebView2 组件的[许可与第三方声明](third-party/WebView2)仅适用于对应组件。反馈问题时请提供 Windows 版本、重现步骤和脱敏后的错误提示。
+本项目基于 Microsoft Edge WebView2 开发，由个人维护。Microsoft WebView2 组件的[许可与第三方声明](third-party/WebView2)仅适用于对应组件。反馈问题时请提供 Windows 版本、重现步骤和脱敏后的错误提示。
