@@ -1,0 +1,14 @@
+{
+  "workers": 1,
+  "jobs": [
+    {
+      "url": "https://www.gov.cn/",
+      "mode": "read",
+      "wait": {
+        "ready": true,
+        "selector": "a[href]",
+        "timeout": 12
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf-8><title>ready</title>
+<style>body{font:24px sans-serif;margin:20px}button,textarea,div{font:inherit;position:absolute;left:40px;width:800px;border:2px solid teal;padding:15px;white-space:pre-wrap;}button{top:20px}textarea{top:145px;height:200px}div{top:420px;height:300px}</style>
+<button onclick="document.title='clicked';this.textContent='clicked'">点击测试</button>
+<textarea id="plain"></textarea><div id="rich" contenteditable=true></div>
+<button style="top:35px;left:920px;width:175px" onclick="document.title='changing';setTimeout(()=>{this.style.background='red';document.title='changed'},1100)">变更测试</button>
+<script>document.addEventListener('input',e=>{document.title=JSON.stringify([e.target.id,e.inputType,e.target.value??e.target.innerText])});</script>
+
+<section style="position:absolute;top:805px;left:40px">
+<form id="lookup" method="get" onsubmit="event.preventDefault();document.title='submitted'">
+<input type="search" id="query" autocomplete="off"><select id="city"><option value="sz">深圳</option><option value="gz">广州</option></select>
+</form><ul id="suggest"></ul></section>
+<article style="position:absolute;top:1150px;left:40px"><h1>政策公告</h1>
+<ul><li>2026年12月13日 <a href="https://example.org/info?id=71&amp;token=secret">申请指南</a></li></ul>
+<table><tr><th>地区</th><th>状态</th></tr><tr><td>深圳</td><td>开放</td></tr></table>
+<a href="https://example.org/notice.pdf?id=19">通知附件</a></article>
+<script>
+let timer;document.querySelector('#query').oninput=e=>{
+ clearTimeout(timer);let v=e.target.value;let box=document.querySelector('#suggest');box.replaceChildren();
+ if(v)timer=setTimeout(()=>{for(let t of ['规定','流程']){let li=document.createElement('li');li.textContent=v+t;box.append(li)}},800)
+}
+</script>

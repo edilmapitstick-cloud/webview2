@@ -1,0 +1,16 @@
+{
+  "workers": 1,
+  "jobs": [
+    {
+      "url": "https://www.baidu.com/",
+      "mode": "suggest",
+      "input": "#kw,textarea[name=wd],#chat-textarea",
+      "options": "li,[role=option]",
+      "keywords": [
+        "天气预报",
+        "地铁线路"
+      ],
+      "interval": 2
+    }
+  ]
+}

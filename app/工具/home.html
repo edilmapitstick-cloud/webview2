@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>新标签页</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1934;color:white;font:14px 'Microsoft YaHei UI',sans-serif}
+#sky,#wall{position:fixed;inset:0;width:100%;height:100%;z-index:-1;background:center/cover no-repeat}
+main{width:min(910px,92vw);margin:auto;padding:clamp(95px,31vh,380px) 0 60px}
+form{display:flex}input,button{font:inherit;color:inherit;border:0}button{cursor:pointer;background:none}
+#search{height:60px;border-radius:32px;background:#101e39a8;border:1px solid #ffffff4a;box-shadow:0 10px 40px #04153240;backdrop-filter:blur(20px);align-items:center;padding:6px 7px 6px 24px}
+#search:focus-within{border-color:#9cf7e5;box-shadow:0 0 0 3px #6cfde82b}#q{flex:1;min-width:0;background:none;font-size:17px;outline:0}#q::placeholder{color:#e4f3ffcc}
+#search button{background:linear-gradient(120deg,#76f5df,#51c6ff);border-radius:32px;width:66px;height:46px;display:grid;place-items:center;color:#073450}
+#links{display:grid;grid-template-columns:repeat(9,1fr);gap:12px 3px;margin-top:30px}
+.tile{position:relative;text-align:center;padding:12px 2px 10px;border-radius:16px;min-width:0;transition:.18s}
+.tile:hover,.tile:focus-within{background:#e4faff20;backdrop-filter:blur(10px)}
+.tile>a,.tile>button:first-child{color:white;text-decoration:none;display:block;width:100%;padding:0;text-shadow:0 1px 5px #07152e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+i{width:50px;height:50px;display:grid;place-items:center;margin:0 auto 10px;border-radius:15px;font:700 22px 'Segoe UI','Microsoft YaHei UI';box-shadow:0 5px 14px #03183740,inset 0 1px 1px #ffffff4a;text-shadow:none;background:#132443aa}
+.edit{position:absolute;right:1px;top:0;opacity:0;background:#17294a;border-radius:10px}.tile:hover .edit,.edit:focus{opacity:1}
+#theme{position:fixed;bottom:18px;right:18px;background:#10254377;border-radius:50%;width:40px;height:40px;display:grid;place-items:center}
+dialog{width:360px;max-width:95%;padding:25px;border:1px solid #ffffff33;background:#10223bf5;color:white;border-radius:20px}dialog::backdrop{background:#030e2280;backdrop-filter:blur(5px)}
+dialog form{flex-direction:column;gap:15px}dialog input{display:block;width:100%;background:#243955;border-radius:9px;padding:12px;margin-top:6px}dialog button{background:#304761;border-radius:9px;padding:9px 14px}dialog footer{display:flex;gap:8px;justify-content:flex-end}dialog button:last-child{background:#77edda;color:#152036}#del{margin-right:auto;color:#ffbebb}h2{margin:0;font-size:18px}
+@media(max-width:850px){#links{grid-template-columns:repeat(6,1fr)}}@media(max-width:540px){#links{grid-template-columns:repeat(4,1fr)}}
+</style>
+<canvas id="sky"></canvas><div id="wall"></div>
+<main><form id="search"><input id="q" type="search" autocomplete="off" placeholder="搜索网页或输入网址" aria-label="搜索网页或输入网址"><button title="搜索"><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button></form><div id="links"></div></main>
+<button id="theme" title="更换背景"><svg width="20" height="20" fill="none" stroke="white" stroke-width="1.6" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="4"/><circle cx="8" cy="9" r="2"/><path d="M3 18L9 13L12 16L17 10L22 16"/></svg></button>
+<dialog id="editor"><form id="site"><h2 id="heading"></h2><label>名称<input id="label" maxlength="24" required></label><label>网址<input id="url" placeholder="https://" required></label><footer><button type="button" id="del">删除</button><button type="button" onclick="editor.close()">取消</button><button>保存</button></footer></form></dialog>
+<dialog id="bg"><form method="dialog"><h2>首页背景</h2><input type="file" id="pick" accept="image/png,image/jpeg,image/webp"><footer><button id="reset">恢复默认</button><button>关闭</button></footer></form></dialog>
+<script>
+const $=id=>document.getElementById(id);
+function paint(){
+ const c=$('sky'),w=c.width=1800,h=c.height=1150,g=c.getContext('2d'),im=g.createImageData(w,h);
+ let seed=71;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+ for(let i=0;i<w;i++){let x=i/w,a=.67-.52*x+.17*Math.sin(6*x-.8)+.033*Math.sin(18*x),b=.6+.23*Math.sin(x*5-1.7),r=.81+.12*Math.cos(x*7);
+ for(let j=0;j<h;j++){let y=j/h,t=(j*w+i)*4,k=rand()*4,d=y-a,u=Math.exp(-Math.abs(d)*(d>0?13:4))*(.42+.55*x),v=Math.exp(-((y-b)**2)*13)*(1-x*.7),z=Math.exp(-((y-r)**2)*35)*(.25+.55*x);
+ im.data[t]=8+k+24*v+47*z+6*u;im.data[t+1]=17+k+54*v+30*z+157*u;im.data[t+2]=46+k+102*v+70*z+108*u;im.data[t+3]=255}}
+ g.putImageData(im,0,0);for(let i=0;i<2000;i++){g.fillStyle='rgba(231,255,255,'+rand()*.76+')';g.beginPath();g.arc(rand()*w,rand()*h,rand()**4*1.35+.25,0,7);g.fill()}
+ for(let n=0;n<4;n++){g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=2){let y=960+n*57-85*Math.cos(x/312+n*.8)-32*Math.sin(x/87+n)-14*Math.cos(x/36+n*3)+rand()*4;g.lineTo(x,y)}g.lineTo(w,h);g.fillStyle=['#293f7166','#17295696','#0c1c3ec9','#08152c'][n];g.fill()}
+}
+paint();
+let defaults=[['GitHub','github.com','GH','#24292f'],['百度','www.baidu.com','du','#375af6'],['MDN','developer.mozilla.org','M','#1963ab'],['Python','www.python.org','Py','#306998'],['Microsoft','www.microsoft.com','M','#1473c1'],['维基百科','zh.wikipedia.org','W','#465663'],['中国政府网','www.gov.cn','政','#b33532'],['必应','www.bing.com','B','#007c79']];
+function safe(v){try{let u=new URL(v.includes('://')?v:'https://'+v);if(u.protocol==='https:'&&!u.username&&!u.password)return u.href}catch{}}
+function loadSites(){
+ try{
+  const rows=JSON.parse(localStorage.getItem('sites'));
+  if(Array.isArray(rows)&&rows.every(r=>Array.isArray(r)&&r.length===2&&r.every(t=>typeof t==='string')&&safe(r[1])))return rows;
+ }catch{}
+ return defaults.map(([name,domain])=>[name,safe(domain)]);
+}
+let list=loadSites(),index,original;
+function edit(n){index=n;original=JSON.stringify(list);$('label').setCustomValidity('');$('label').value=list[n]?.[0]||'';$('url').value=list[n]?.[1]||'';$('del').hidden=n<0;$('heading').textContent=n<0?'添加快捷方式':'编辑快捷方式';$('url').setCustomValidity('');$('editor').showModal()}
+function render(){
+ $('links').replaceChildren();
+ [...list,['添加','']].forEach(([name,url],n)=>{
+ const add=n===list.length,div=document.createElement('div'),link=document.createElement(add?'button':'a'),icon=document.createElement('i');
+ div.className='tile';link.title=name;div.append(link);link.append(icon,document.createTextNode(name));
+ if(add){link.onclick=()=>edit(-1);icon.textContent='＋'}else{
+ if(!safe(url))return;link.href=safe(url);const d=defaults.find(x=>x[1]===new URL(link.href).hostname);
+ icon.textContent=d?.[2]||name.slice(0,1);icon.style.background=d?.[3]||'#316686';
+ const b=document.createElement('button');b.textContent='···';b.className='edit';b.title='编辑 '+name;b.onclick=()=>edit(n);div.append(b);div.oncontextmenu=e=>{e.preventDefault();edit(n)}}
+ $('links').append(div)})}
+async function save(item){
+ const commit=()=>{
+  const next=loadSites();
+  if(index>=0&&JSON.stringify(next)!==original){
+   list=next;render();$('editor').close();alert('其他标签页已更新快捷方式，请重新选择要修改的网站。');return;
+  }
+  if(item)next[index<0?next.length:index]=item;
+  else next.splice(index,1);
+  localStorage.setItem('sites',JSON.stringify(next));
+  list=next;render();$('editor').close();
+ };
+ try{if(navigator.locks)await navigator.locks.request('webview2-sites',commit);else commit()}
+ catch{alert('未能保存快捷方式，请检查浏览器存储空间。')}
+}
+$('del').onclick=()=>{if(index>=0&&confirm('删除这个快捷方式？'))save(null)};
+$('label').oninput=e=>e.target.setCustomValidity('');
+$('url').oninput=e=>e.target.setCustomValidity('');
+$('site').onsubmit=e=>{e.preventDefault();let u=safe($('url').value.trim()),n=$('label').value.trim();if(!u){$('url').setCustomValidity('请输入有效的 HTTPS 网址');$('url').reportValidity();return}if(!n){$('label').setCustomValidity('请输入网站名称');$('label').reportValidity();return}save([n,u])};
+$('q').oninput=e=>e.target.setCustomValidity('');
+$('search').onsubmit=e=>{
+ e.preventDefault();const v=$('q').value.trim();if(!v)return;
+ if(v.includes('://')||(/^[^\s/]+\./.test(v)&&!/\s/.test(v)&&!/^(\d+\.)+\d+$/.test(v))){
+  const dest=safe(v);
+  if(!dest){$('q').setCustomValidity('请输入不含账号密码的 HTTPS 网址');$('q').reportValidity();return}
+  location.href=dest;
+ }else location.href='https://www.baidu.com/s?wd='+encodeURIComponent(v);
+};
+$('theme').onclick=()=>$('bg').showModal();
+function wall(){ $('wall').style.backgroundImage=localStorage.wall?'linear-gradient(#06132b44,#06132b55),url('+localStorage.wall+')':''}
+$('reset').onclick=()=>{delete localStorage.wall;wall()};
+$('pick').onchange=async e=>{try{let img=await createImageBitmap(e.target.files[0]),c=document.createElement('canvas'),s=Math.min(1,2200/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);localStorage.wall=c.toDataURL('image/jpeg',.86);img.close();wall();$('bg').close()}catch{alert('图片无法使用，请换一张试试')}e.target.value=''};
+onstorage=e=>{
+ if(!e.key||e.key==='sites'){list=loadSites();render()}
+ if(!e.key||e.key==='wall')wall();
+};render();wall();
+</script></html>
+
